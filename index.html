@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Istanbul Pizza Factory</title>
+    <link rel="stylesheet" type="text/css" href="output.css">
+    <link rel="icon" type="image/x-icon" href="https://vxpbretcjheognvhtrsr.supabase.co/storage/v1/object/public/images/favicon.ico">
+    <!-- SEO_START --><!-- SEO_END -->
+    <link rel="preload" href="logo_dark.svg" as="image" fetchpriority="high">
+    <link rel="preload" href="logo_light.svg" as="image" fetchpriority="high">
+    <<link rel="dns-prefetch" href="https://vxpbretcjheognvhtrsr.supabase.co">
+    <link rel="preconnect" href="https://vxpbretcjheognvhtrsr.supabase.co" crossorigin>
+</head>
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <header>
+        <div class="header-container">
+            <div class="logo" id="mainLogo">
+                <img fetchpriority="high" src="logo_dark.svg" alt="Istanbul Pizza Factory" class="logo-dark" width="200" height="44">
+                <img fetchpriority="high" src="logo_light.svg" alt="Istanbul Pizza Factory" class="logo-light" width="200" height="44">
+            </div>
+
+            <div class="theme-toggle glass" id="themeToggle">🌙</div>
+        </div>
+    </header>
+
+    <div class="container" id="scrollContainer">
+        
+        <div id="homePage" class="page active">
+            <div class="gallery-wrapper" style="min-height: 400px; display: flex;">
+                <div class="gallery-container">
+                    <!-- GALLERY_START --><!-- GALLERY_END -->
+                </div>
+            </div>
+            <div class="action-container">
+                <a href="https://yemeksepeti.com" class="link-card glass ys-link">
+                    <img src="yemeksepeti.svg" alt="Yemeksepeti">
+                </a>
+                
+                <div class="cta-menu glass" id="ctaMenu">
+                    🍕 MENÜYÜ KEŞFET ➔
+                </div>
+            
+                <a href="https://trendyolgo.com" class="link-card glass ty-link">
+                    <img src="trendyol-go-light.svg" alt="Trendyol" class="logo-light">
+                    <img src="trendyol-go-dark.svg" alt="Trendyol" class="logo-dark">
+                </a>
+            </div>
+            
+            <div class="bottom-section">
+                <div id="site-motto-section" class="glass" style="display: none; padding: 20px; text-align: center;">
+                    <h3 style="color: var(--accent-red); margin-bottom: 10px; font-weight: 900; font-size: 1.2rem; letter-spacing: 2px;">Hakkımızda</h3>
+                    <p id="site-motto-text" style="font-style: italic; font-size: 0.95rem; line-height: 1.6;"></p>
+                </div>
+            
+                <div class="map-section glass">
+                    <iframe data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3010.0669863067187!2d29.1115606!3d41.023790399999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cac96d6f0a0743%3A0x95092b5a29c01cd5!2s%C4%B0stanbul%20Pizza%20Factory!5e0!3m2!1str!2str!4v1776528739085!5m2!1str!2str" referrerpolicy="no-referrer-when-downgrade" loading="lazy" title="Restoranımızın haritadaki konumu."></iframe>
+                </div>
+            
+                <div class="contact-section glass">
+                    <h3>İletişim</h3>
+                    <p>📍 Yamanevler, Alemdağ Cd No:171, Ümraniye/İstanbul</p>
+                    <p>📞 0216 123 45 67</p>
+                    <p>⏰ 11:30 - 23:00</p>
+                    <p>✉️ info@istanbulpizzafactory.com</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="menuPage" class="page">
+            <div class="categories" id="categoryContainer"></div>
+        
+            <div class="product-list" id="productList">
+                <p style="text-align: center; padding: 20px;">Menü yükleniyor...</p>
+            </div>
+            
+            <button id="scrollTopBtn">↑</button>
+        </div>
+
+        <div id="onboarding" class="overlay">
+            <div class="onboarding-card glass">
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

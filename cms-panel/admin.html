@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>IPF - Yönetici Girişi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="https://vxpbretcjheognvhtrsr.supabase.co/storage/v1/object/public/images/favicon.ico">
+</head>
+<body class="p-4 relative min-h-screen flex items-center justify-center">
+
+    <div id="loading-screen" class="absolute inset-0 flex items-center justify-center bg-black/80 z-50">
+        <div class="animate-pulse text-white font-bold tracking-widest">SİSTEM KONTROL EDİLİYOR...</div>
+    </div>
+
+    <div id="main-card" class="glass p-8 sm:p-10 w-full max-w-md hidden opacity-0 transition-opacity duration-500">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-widest text-[#a30000]">ISTANBUL PIZZA<br>FACTORY</h1>
+            <p class="text-xs text-gray-400 mt-2 tracking-widest uppercase">Yönetici Girişi</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+            <input type="email" id="email" placeholder="E-posta" required class="w-full p-4 rounded-xl transition-colors">
+            <input type="password" id="password" placeholder="Şifre" required class="w-full p-4 rounded-xl transition-colors">
+            <button type="submit" id="loginBtn" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg mt-2">GİRİŞ YAP</button>
+            <div class="text-right mt-2">
+                <a href="#" id="showForgotBtn" class="text-sm text-gray-400 hover:text-white transition">Şifremi Unuttum</a>
+            </div>
+        </form>
+
+        <form id="mfa-form" class="hidden space-y-6">
+            <p class="text-sm text-gray-300 text-center uppercase tracking-widest">Doğrulama Kodunu Girin</p>
+            
+            <div class="flex gap-1 sm:gap-2 justify-center w-full mb-4" id="otp-container">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+            </div>
+
+            <button type="submit" id="mfaBtn" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg">DOĞRULA</button>
+        </form>
+
+        <div id="forgot-flow-container" class="hidden mt-4">
+            <p class="text-sm text-gray-300 text-center uppercase tracking-widest mb-4 font-bold text-[#a30000]">ŞİFRE SIFIRLAMA</p>
+
+            <form id="forgot-step-1" class="space-y-4">
+                <input type="email" id="forgot-email" placeholder="E-posta Adresiniz" required class="w-full p-4 rounded-xl transition-colors">
+                <button type="submit" id="forgotBtn1" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg">KOD GÖNDER</button>
+            </form>
+
+            <form id="forgot-step-2" class="hidden space-y-4">
+                <p class="text-xs text-gray-400 text-center">E-postanıza gönderilen 8 haneli doğrulama kodu</p>
+                <div class="flex gap-1 sm:gap-2 justify-center w-full" id="forgot-email-otp-container">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                </div>
+                <button type="submit" id="forgotBtn2" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg">E-POSTAYI DOĞRULA</button>
+            </form>
+
+            <form id="forgot-step-3" class="hidden space-y-4">
+                <p class="text-xs text-gray-400 text-center">Authenticator (MFA) Uygulamanızdaki 6 haneli kod</p>
+                <div class="flex gap-1 sm:gap-2 justify-center w-full" id="forgot-totp-container">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                </div>
+                <button type="submit" id="forgotBtn3" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg">MFA DOĞRULA</button>
+            </form>
+
+            <form id="forgot-step-4" class="hidden space-y-4">
+                <p class="text-xs text-green-400 text-center font-bold">Kimlik doğrulandı! Yeni şifrenizi belirleyin.</p>
+                <input type="password" id="forgot-new-pass" placeholder="Yeni Şifre (En az 6 karakter)" required minlength="6" class="w-full p-4 rounded-xl transition-colors">
+                <input type="password" id="forgot-confirm-pass" placeholder="Şifreyi Onayla" required minlength="6" class="w-full p-4 rounded-xl transition-colors">
+                <button type="submit" id="forgotBtn4" class="btn-red w-full p-4 rounded-xl font-bold text-white shadow-lg text-lg">ŞİFREYİ GÜNCELLE</button>
+            </form>
+
+            <button type="button" id="backToLoginBtn" class="w-full p-2 mt-4 rounded-xl font-bold text-gray-400 hover:text-white transition text-sm">GİRİŞE DÖN / İPTAL</button>
+        </div>
+
+        <p id="message" class="text-red-400 text-sm mt-6 text-center hidden font-bold bg-red-900/30 p-3 rounded-lg border border-red-500/30"></p>
+    </div>
+
+    <script type="module" src="a.js"></script>
+</body>
+</html>

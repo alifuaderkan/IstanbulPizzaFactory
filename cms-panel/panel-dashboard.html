@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPF - Panel Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="https://vxpbretcjheognvhtrsr.supabase.co/storage/v1/object/public/images/favicon.ico">
+</head>
+<body class="p-2 sm:p-4 md:p-8 relative">
+    <div id="loading-screen" class="fixed inset-0 flex items-center justify-center bg-black z-50 transition-opacity duration-300">
+        <div class="animate-pulse text-white font-bold tracking-widest text-lg sm:text-xl">SİSTEM YÜKLENİYOR...</div>
+    </div>
+
+    <div id="app-content" class="hidden opacity-0 transition-opacity duration-500 pb-20 md:pb-0">
+        <header class="glass p-3 sm:p-4 md:p-6 mb-4 md:mb-6 flex justify-between items-center max-w-7xl mx-auto">
+            <div class="font-black tracking-tighter text-lg sm:text-xl md:text-2xl">IPF <span class="text-[#a30000]">PANEL</span></div>
+            <div class="flex gap-2">
+                <button id="openSettingsBtn" class="bg-gray-800/40 hover:bg-gray-700 border border-white/10 text-white px-3 py-2 rounded-lg transition flex items-center justify-center gap-2" title="Hesabım">
+                    <span class="text-xl">👤</span>
+                    <span class="hidden md:inline font-bold text-sm tracking-wide">Hesabım</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8">
+            <div class="glass p-2 sm:p-3 md:p-6 h-fit flex flex-row overflow-x-auto md:flex-col gap-1 md:gap-2 no-scrollbar shadow-lg sticky top-2 z-10">
+                <div class="sidebar-item active p-3 md:p-4 rounded-xl cursor-pointer font-bold text-xs sm:text-sm md:text-base flex items-center gap-2 tab-content" data-target="menu-card">🍕 <span class="whitespace-nowrap">Menü</span></div>
+                <div class="sidebar-item p-3 md:p-4 rounded-xl cursor-pointer font-bold text-xs sm:text-sm md:text-base flex items-center gap-2 text-gray-500 tab-content" data-target="marketing-card">📢 <span class="whitespace-nowrap">Pazarlama & İletişim</span></div>
+                <div class="sidebar-item p-3 md:p-4 rounded-xl cursor-pointer font-bold text-xs sm:text-sm md:text-base flex items-center gap-2 text-gray-500 tab-content" data-target="gallery-card">🖼️ <span class="whitespace-nowrap">Galeri</span></div>
+                <div class="sidebar-item p-3 md:p-4 rounded-xl cursor-pointer font-bold text-xs sm:text-sm md:text-base flex items-center gap-2 text-gray-500 tab-content" data-target="settings-card">⚙️ <span class="whitespace-nowrap">Gelişmiş Ayarlar</span></div>
+            </div>
+
+            <div class="md:col-span-3 space-y-4 md:space-y-6">
+                <div id="mfa-setup-section" class="glass p-4 sm:p-6 md:p-10 hidden text-center border-t-4 border-red-600 shadow-2xl relative">
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-red-500 mb-2">GÜVENLİK KİLİDİ</h2>
+                    <p class="text-gray-300 text-xs sm:text-sm md:text-base mb-6 md:mb-8 px-2">Authenticator uygulamasını indirip QR kodu taratın veya manuel kurulum kodunu kopyalayın.</p>
+                    <div id="qr-container" class="bg-white p-4 md:p-6 rounded-2xl inline-flex items-center justify-center mb-6 shadow-lg border-4 border-white/20 aspect-square w-[250px] md:w-[320px] overflow-hidden mx-auto">                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                </div>
+                
+                <form id="mfa-setup-form" class="flex flex-col items-center gap-4 sm:gap-6 max-w-md mx-auto w-full">
+                    <div id="copy-box" class="w-full bg-black/60 border border-white/20 hover:border-[#a30000] p-3 sm:p-4 rounded-xl flex items-center justify-between cursor-pointer transition-all group shadow-inner gap-2">
+                        <span class="text-[10px] sm:text-xs text-gray-400 font-bold shrink-0">KOD:</span>
+                        <span id="manual-key" class="font-mono text-white text-xs sm:text-sm tracking-[2px] break-all select-all text-center flex-1">YÜKLENİYOR...</span>
+                        <span id="copy-icon" class="text-lg sm:text-xl group-hover:scale-110 transition drop-shadow-md shrink-0">📋</span>
+                    </div>
+                    
+                    <div class="w-full mt-2">
+                        <p class="text-xs text-gray-400 mb-3 uppercase tracking-widest">Doğrulama Kodunu Girin</p>
+                        <div class="flex gap-1 sm:gap-2 justify-center w-full mb-4" id="otp-container">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" class="otp-input" autocomplete="one-time-code">
+                            </div>
+                            <button type="submit" id="verifySetupBtn" class="bg-[#a30000] w-full p-3 sm:p-4 rounded-xl font-bold hover:bg-red-700 transition shadow-lg text-white text-sm sm:text-base">ONAYLA</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div id="menu-card" class="tab-content space-y-6">
+                    <div id="categories-view" class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mb-6 uppercase flex items-center gap-2">
+                            <span class="text-teal-400">🍕 Menü</span> ve Kategoriler
+                        </h2>
+                        
+                        <div class="bg-white/5 border-l-4 border-teal-500 p-4 rounded-r-xl shadow-inner">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xs text-teal-400 font-black uppercase">Kategori Listesi</h3>
+                                <div class="flex gap-2">
+                                <button id="smartPricingBtn" class="bg-blue-600 px-3 py-2 sm:py-1.5 rounded-lg font-bold hover:bg-blue-500 text-lg sm:text-xs shadow-lg text-white flex items-center justify-center transition" title="Akıllı Fiyatlandırma">💡 <span class="hidden sm:inline ml-1">Fiyatları Güncelle</span></button>
+                                <button id="addCategoryBtn" class="bg-teal-600 px-3 py-1.5 rounded-lg font-bold hover:bg-teal-500 text-xs shadow-lg text-white transition">Kategori Ekle +</button>
+                                </div>
+                            </div>
+
+                            <div id="categories-list" class="space-y-3">
+                                <div class="glass p-8 text-center"><p class="text-gray-400 animate-pulse text-sm">Kategoriler yükleniyor...</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="products-view" class="hidden glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-[#a30000]/10 rounded-full blur-3xl -z-10"></div>
+
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <button id="backToCategoriesBtn" class="bg-gray-800 hover:bg-gray-700 text-white p-2 rounded-lg font-bold text-sm transition shadow-lg">🔙 Geri</button>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-black text-white uppercase" id="current-category-name">Kategori Adı</h2>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button id="saveProductOrderBtn" class="bg-green-600 px-4 py-2 rounded-lg font-bold hover:bg-green-700 text-sm shadow-lg text-white flex-1 sm:flex-none transition">Sıralamayı Kaydet</button>
+                                <button id="addProductBtn" class="bg-[#a30000] px-4 py-2 rounded-lg font-bold hover:bg-red-700 text-sm shadow-lg text-white flex-1 sm:flex-none transition">Yeni Ürün +</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/5 border-l-4 border-[#a30000] p-4 rounded-r-xl shadow-inner">
+                            <h3 class="text-xs text-[#ff4d4d] font-black uppercase mb-4">Ürün Listesi <span class="text-gray-500 font-normal lowercase">(Sürükleyerek sıralayabilirsiniz)</span></h3>
+                            <div id="products-list" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="marketing-card" class="hidden tab-content space-y-6">
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-yellow-400">🏷️ Kampanya</span> Yönetimi
+                        </h2>
+                        <div class="bg-white/5 border-l-4 border-yellow-500 p-4 rounded-r-xl shadow-inner">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xs text-yellow-400 font-black uppercase">Aktif ve Pasif Kampanyalar</h3>
+                                <button id="addCampaignBtn" class="bg-yellow-600 text-black px-4 py-2 rounded-lg font-bold hover:bg-yellow-500 text-sm shadow-lg transition">Yeni Kampanya +</button>
+                            </div>
+                            <div id="campaigns-list" class="space-y-3">
+                                <p class="text-gray-400 text-sm text-center py-4">Kampanyalar yükleniyor...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-rose-400">📢 Duyuru</span> Panosu
+                        </h2>
+                        <div class="bg-white/5 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-inner mb-6">
+                            <form id="add-announcement-form" class="space-y-3">
+                                <input type="hidden" id="ann-id">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h3 id="ann-form-title" class="text-xs text-rose-400 font-black uppercase">Yeni Duyuru Ekle</h3>
+                                    <button type="button" id="cancel-ann-btn" class="hidden text-[10px] bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded transition font-bold">İPTAL</button>
+                                </div>
+                                <input type="text" id="ann-title" placeholder="Başlık (Örn: Ramazan'da Açığız!)" required class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm transition focus:border-rose-500">
+                                <textarea id="ann-msg" placeholder="Duyuru detayını buraya yazın..." required class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm h-20 resize-none transition focus:border-rose-500"></textarea>
+                                <button type="submit" id="ann-submit-btn" class="bg-rose-600 hover:bg-rose-500 w-full p-3 rounded-lg font-bold text-white text-sm transition shadow-lg">Listeye Ekle / Güncelle</button>
+                            </form>
+                        </div>
+                        <div class="bg-white/5 border-l-4 border-gray-500 p-4 rounded-r-xl shadow-inner">
+                            <h3 class="text-xs text-gray-400 font-black uppercase mb-4">Mevcut Duyurular</h3>
+                            <div id="announcements-list" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-purple-400">👋 Vitrin</span> Metinleri
+                        </h2>
+                        <form id="marketing-texts-form" class="bg-white/5 border-l-4 border-purple-500 p-4 rounded-r-xl shadow-inner space-y-4">
+                            <div>
+                                <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Karşılama Başlığı (Onboarding)</label>
+                                <input type="text" id="set-onb-title" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-purple-500">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Karşılama Metni</label>
+                                <textarea id="set-onb-text" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white h-20 resize-none transition focus:border-purple-500"></textarea>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-white/10">
+                                <label class="text-[11px] text-purple-300 font-bold mb-1 block uppercase">Hakkımızda / Motto Metni (Anasayfa)</label>
+                                <textarea id="set-motto" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white h-20 resize-none transition focus:border-purple-500" placeholder="Galeri ile menü butonu arasında görünecek hakkımızda yazısı..."></textarea>
+                            </div>
+                            <button type="submit" id="saveMarketingTextsBtn" class="bg-purple-600 hover:bg-purple-500 w-full p-4 rounded-xl font-bold transition shadow-lg text-white text-sm sm:text-base mt-4">VİTRİN METİNLERİNİ KAYDET</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="gallery-card" class="hidden tab-content">
+                    <div class="glass p-4 sm:p-6 mb-4 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-indigo-400">🖼️ Galeri</span> Yönetimi
+                        </h2>
+                        
+                        <div class="bg-white/5 border-l-4 border-indigo-500 p-4 rounded-r-xl shadow-inner">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                                <h3 class="text-xs text-indigo-400 font-black uppercase">Sitedeki Görseller</h3>
+                                <div class="flex gap-2 w-full sm:w-auto">
+                                    <button id="saveGalleryOrderBtn" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg font-bold text-sm text-white shadow-lg transition hidden flex-1 sm:flex-none">Sıralamayı Kaydet</button>
+                                    <label class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg font-bold text-sm cursor-pointer transition shadow-lg text-white text-center flex-1 sm:flex-none">
+                                        Yeni Resim Yükle +
+                                        <input type="file" id="gallery-upload" accept="image/*" class="hidden" multiple>
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                                <p class="text-gray-400 text-sm col-span-full text-center py-4">Resimler yükleniyor...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settings-card" class="hidden tab-content space-y-6">
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-blue-400">⚙️ Temel</span> Ayarlar
+                        </h2>
+                        <form id="settings-form" class="space-y-6">
+                            <div class="bg-white/5 border-l-4 border-blue-500 p-4 rounded-r-xl shadow-inner">
+                                <h3 class="text-xs text-blue-400 font-black mb-4 uppercase">📞 İletişim Bilgileri</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Telefon</label>
+                                        <input type="text" id="set-phone" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-blue-500" placeholder="0216...">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">E-posta</label>
+                                        <input type="email" id="set-email" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-blue-500" placeholder="info@...">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Adres</label>
+                                        <input type="text" id="set-address" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-blue-500">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white/5 border-l-4 border-orange-500 p-4 rounded-r-xl shadow-inner">
+                                <h3 class="text-xs text-orange-400 font-black mb-4 uppercase">🛒 Sipariş Platformları</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase text-orange-500">Yemeksepeti Linki</label>
+                                        <input type="url" id="set-ys" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-orange-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase text-orange-400">Trendyol Go Linki</label>
+                                        <input type="url" id="set-ty" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-orange-500">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" id="saveSettingsBtn" class="bg-blue-600 hover:bg-blue-500 w-full p-4 rounded-xl font-bold transition shadow-lg text-white text-sm sm:text-base">AYARLARI KAYDET</button>
+                        </form>
+                    </div>
+
+                    <div id="seo-section" class="glass p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-black via-[#0a0a12] to-black border border-white/10 shadow-2xl">
+                        <div class="absolute -top-20 -right-20 w-96 h-96 bg-blue-600/5 rounded-full blur-3xl -z-10"></div>
+                        <div class="absolute bottom-0 left-0 w-64 h-64 bg-[#a30000]/10 rounded-full blur-3xl -z-10"></div>
+                        
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 uppercase flex items-center gap-2">
+                            <span class="text-[#a30000]">SEO</span> & Yapay Zeka Ayarları
+                        </h2>
+                        <form id="seo-form" class="space-y-6">
+                            
+                            <div class="bg-white/5 border-l-4 border-blue-500 p-4 rounded-r-xl shadow-inner backdrop-blur-sm">
+                                <h3 class="text-xs text-blue-400 font-black mb-4 uppercase">🔍 Temel Arama Motoru Ayarları</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Site Açıklaması</label>
+                                        <textarea id="seo-desc" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white h-16 resize-none" placeholder="Google'da çıkacak kısa açıklama..."></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Anahtar Kelimeler</label>
+                                        <div id="keywords-container" class="w-full bg-black/50 border border-white/10 p-2 rounded-lg flex flex-wrap gap-2 items-center cursor-text transition-colors focus-within:border-blue-500">
+                                            <div id="tags-wrapper" class="flex flex-wrap gap-2"></div>
+                                            <input type="text" id="seo-keywords-input" class="bg-transparent outline-none text-white text-sm flex-1 min-w-[150px]" placeholder="Kelime yaz, virgül veya enter'a bas...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white/5 border-l-4 border-pink-500 p-4 rounded-r-xl shadow-inner backdrop-blur-sm">
+                                <h3 class="text-xs text-pink-400 font-black mb-4 uppercase">📱 Bağlantı Önizleme</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Paylaşım Başlığı</label>
+                                            <input type="text" id="seo-og-title" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white">
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Paylaşım Görseli (1200x630)</label>
+                                            <input type="file" id="seo-og-image-file" accept="image/*" class="hidden" onchange="document.getElementById('og-file-label').innerText = this.files[0] ? this.files[0].name : '🖼️ Görsel Seç'">
+                                            <label id="og-file-label" for="seo-og-image-file" class="w-full bg-gray-800 hover:bg-gray-700 border border-white/10 text-gray-300 text-xs px-4 py-3 rounded-lg font-bold transition cursor-pointer flex items-center justify-center shadow-inner truncate">
+                                                🖼️ Görsel Seç
+                                            </label>
+                                            <input type="hidden" id="seo-og-image-url">
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Paylaşım Açıklaması</label>
+                                            <textarea id="seo-og-desc" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white h-16 resize-none"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col items-center justify-center bg-black/30 rounded-xl border border-white/5 p-4">
+                                        <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-3 font-bold">Canlı Önizleme</p>
+                                        <div class="bg-[#0b141a] rounded-xl w-full max-w-[280px] p-2 flex flex-col gap-1 shadow-2xl border border-white/10 font-sans mx-auto">
+                                            <div class="bg-[#1c2c35] rounded-lg overflow-hidden relative">
+                                                <img id="wa-preview-img" src="https://via.placeholder.com/1200x630?text=Görsel+Yok" class="w-full h-[140px] object-cover bg-black/50">
+                                                <div class="p-3">
+                                                    <h4 id="wa-preview-title" class="text-[#e9edef] font-bold text-[13px] truncate">Paylaşım Başlığı</h4>
+                                                    <p id="wa-preview-desc" class="text-[#8696a0] text-[11px] mt-1 line-clamp-2 leading-snug">Paylaşım açıklaması burada görünecek...</p>
+                                                    <p class="text-[#8696a0] text-[9px] mt-2 uppercase tracking-wide">istanbulpizzafactory.com</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white/5 border-l-4 border-orange-500 p-4 rounded-r-xl shadow-inner backdrop-blur-sm">
+                                <h3 class="text-xs text-orange-400 font-black mb-3 uppercase">🗺️ Google Haritalar SEO</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="flex flex-col gap-4">
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Fiyat Aralığı</label>
+                                            <select id="schema-price" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm cursor-pointer focus:border-orange-500">
+                                                <option value="₺">₺ (Uygun)</option>
+                                                <option value="₺₺" selected>₺₺ (Orta)</option>
+                                                <option value="₺₺₺">₺₺₺ (Pahalı)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">İşletme Görseli</label>
+                                            <input type="file" id="schema-image-file" accept="image/*" class="hidden" onchange="document.getElementById('schema-file-label').innerText = this.files[0] ? this.files[0].name : '🖼️ Google Görseli Seç'">
+                                            <label id="schema-file-label" for="schema-image-file" class="w-full bg-gray-800 hover:bg-gray-700 border border-white/10 text-gray-300 text-xs px-4 py-3 rounded-lg font-bold transition cursor-pointer flex items-center justify-center shadow-inner truncate">
+                                                🖼️ Google Görseli Seç
+                                            </label>
+                                            <input type="hidden" id="schema-image-url">
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-2 bg-black/30 p-3 rounded-lg border border-white/5 h-fit">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <label class="text-[11px] text-gray-400 font-bold uppercase">Çalışma Saatleri Kuralları</label>
+                                            <button type="button" onclick="addHourRow()" class="bg-orange-600/20 text-orange-400 hover:bg-orange-600 hover:text-white border border-orange-500/30 text-[10px] px-2 py-1 rounded font-bold transition">+ Kural Ekle</button>
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 mb-3">Sitenizde görünecek "Çalışma Saatleri" metni, buradan girdiğiniz kurallara göre otomatik olarak hesaplanıp vitrine yansıtılacaktır.</p>
+                                        <div id="hours-container" class="space-y-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-emerald-900/10 border-l-4 border-emerald-500 p-4 rounded-r-xl shadow-inner relative backdrop-blur-sm">
+                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+                                    <div>
+                                        <h3 class="text-xs text-emerald-400 font-black uppercase">🤖 Yapay Zeka (llms.txt)</h3>
+                                    </div>
+                                    <div class="flex gap-2 w-full md:w-auto">
+                                        <label class="bg-gray-800 hover:bg-gray-700 border border-white/10 text-white text-[11px] px-3 py-2 rounded-lg font-bold transition cursor-pointer flex-1 md:flex-none text-center shadow-lg">
+                                            📄 .txt Yükle
+                                            <input type="file" id="llm-file-upload" accept=".txt,.md" class="hidden">
+                                        </label>
+                                        <button type="button" id="llm-auto-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] px-4 py-2 rounded-lg font-bold transition flex-1 md:flex-none shadow-lg">✨ Otomatik Şablon</button>
+                                    </div>
+                                </div>
+                                <textarea id="seo-llms" class="w-full bg-black/60 border border-emerald-500/30 focus:border-emerald-500 p-3 rounded-lg text-emerald-50 font-mono text-xs h-40 resize-y" placeholder="Otomatik şablon oluştur butonuna basın veya metin belgenizi yükleyin..."></textarea>
+                            </div>
+                            <button type="submit" id="saveSeoBtn" class="bg-[#a30000] w-full p-4 rounded-xl font-bold hover:bg-red-700 transition shadow-lg text-white mt-4 text-sm sm:text-base">SEO AYARLARINI KAYDET VE YAYINLA</button>
+                        </form>
+                    </div>
+
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="bg-white/5 border-l-4 border-gray-400 p-4 rounded-r-xl shadow-inner">
+                            <h3 class="text-xs text-gray-300 font-black mb-2 uppercase">🖼️ Site İkonu (Favicon)</h3>
+                            <div class="flex items-center gap-4">
+                                <div class="flex-1">
+                                    <input type="file" id="set-favicon" accept="image/*" class="hidden" onchange="document.getElementById('favicon-label-txt').innerText = this.files[0] ? this.files[0].name : 'Favicon Seç (.ico)'">
+                                    <label for="set-favicon" class="bg-gray-800 hover:bg-gray-700 border border-white/10 text-gray-300 text-xs px-4 py-3 rounded-lg font-bold transition cursor-pointer flex items-center justify-center shadow-inner truncate w-full sm:w-1/3">
+                                        <span id="favicon-label-txt">🖼️ Favicon Seç (.ico)</span>
+                                    </label>
+                                    <p class="text-[10px] text-gray-500 mt-2">Tarayıcı sekmesinde görünen küçük ikon.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="account-card" class="hidden tab-content space-y-6">
+                    <div class="glass p-4 sm:p-6 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-3xl -z-10"></div>
+                        <h2 class="text-xl sm:text-2xl font-black mb-6 text-white uppercase flex items-center gap-2">
+                            <span class="text-red-500">🛡️ Güvenlik</span> ve Hesap
+                        </h2>
+                        <div class="bg-white/5 border-l-4 border-red-600 p-4 rounded-r-xl shadow-inner">
+                            <h3 class="text-xs text-red-400 font-black mb-4 uppercase">Şifre Değiştirme</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Mevcut Şifre</label>
+                                    <input type="password" id="old-password" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-red-500" placeholder="••••••••">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Yeni Şifre</label>
+                                    <input type="password" id="new-password" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-red-500" placeholder="••••••••">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-gray-400 font-bold mb-1 block uppercase">Yeni Şifre (Tekrar)</label>
+                                    <input type="password" id="confirm-password" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white transition focus:border-red-500" placeholder="••••••••">
+                                </div>
+                            </div>
+                            <button id="updateAccountBtn" class="mt-6 bg-red-600 hover:bg-red-500 w-full p-3 rounded-lg font-bold text-white transition shadow-lg">ŞİFREYİ GÜNCELLE</button>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <button id="logoutBtn" class="bg-transparent hover:bg-white/5 border border-white/10 text-gray-400 hover:text-white text-xs font-bold px-6 py-3 rounded-lg transition">🚪 GÜVENLİ ÇIKIŞ YAP</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div id="category-modal" class="glass w-full max-w-md p-6 hidden relative max-h-[90vh] overflow-y-auto rounded-2xl border-t-4 border-[#a30000]">
+            <h2 id="cat-modal-title" class="text-xl sm:text-2xl font-black mb-6 uppercase">Yeni Kategori Ekle</h2>
+            <form id="category-form" class="space-y-4">
+                <input type="hidden" id="cat-id">
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Kategori Adı (Sitede Gözükecek)</label>
+                    <input type="text" id="cat-name" required class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Kod Adı (Gizli, Türkçe Karakter Kullanmayın)</label>
+                    <input type="text" id="cat-slug" required placeholder="Örn: icecek" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Kategori Görseli (Opsiyonel)</label>
+                    <div class="mt-1">
+                        <input type="file" id="cat-image" accept="image/*" class="hidden" onchange="document.getElementById('cat-image-label').innerText = this.files[0] ? this.files[0].name : '🖼️ Kategori Görseli Seç (Opsiyonel)'">
+                        <label id="cat-image-label" for="cat-image" class="w-full bg-gray-800 hover:bg-gray-700 border border-white/10 text-gray-300 text-xs px-4 py-3 rounded-lg font-bold transition cursor-pointer flex items-center justify-center shadow-inner truncate">
+                            🖼️ Kategori Görseli Seç (Opsiyonel)
+                        </label>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1">Otomatik olarak kare formatına kırpılır.</p>
+                </div>
+                <div class="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                    <button type="button" onclick="closeModal()" class="w-1/3 bg-gray-700 hover:bg-gray-600 p-3 rounded-xl font-bold text-white transition">İPTAL</button>
+                    <button type="submit" id="cat-save-btn" class="w-2/3 bg-[#a30000] hover:bg-red-700 p-3 rounded-xl font-bold text-white transition">KAYDET</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="smart-pricing-modal" class="glass w-full max-w-md p-6 hidden relative rounded-2xl border-t-4 border-blue-500">
+            <h2 class="text-xl sm:text-2xl font-black mb-2 uppercase text-blue-400">💡 Akıllı Fiyatlandırma</h2>
+            <p class="text-xs text-gray-300 mb-6 leading-relaxed">Son güncellemeden bu yana geçen gün sayısını baz alarak tüm fiyatları belirlediğiniz oranda otomatik günceller ve küsuratları restoran standartlarına (Örn: 354.21₺ ➔ 355₺) yuvarlar.</p>
+            <form id="smart-pricing-form" class="space-y-4">
+                <div>
+                    <label class="text-xs text-blue-400 font-bold mb-1 block uppercase">Günlük Değişim Oranı (%)</label>
+                    <input type="number" step="0.01" id="sp-rate" value="0.09" required class="w-full bg-black/50 border border-white/10 p-4 rounded-lg text-white font-black text-lg">
+                    <p class="text-[10px] text-gray-400 mt-2">Varsayılan: 0.09 (Artış). İndirim için eksi (-) değer girebilirsiniz.</p>
+                </div>
+                <div class="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                    <button type="button" onclick="closeModal()" class="w-1/3 bg-gray-700 hover:bg-gray-600 p-3 rounded-xl font-bold text-white transition">İPTAL</button>
+                    <button type="submit" id="sp-save-btn" class="w-2/3 bg-blue-600 hover:bg-blue-500 p-3 rounded-xl font-bold text-white transition shadow-lg shadow-blue-900/50">FİYATLARI UYARLA</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="campaign-modal" class="glass w-full max-w-lg p-6 hidden relative max-h-[90vh] overflow-y-auto rounded-2xl border-t-4 border-orange-500">
+            <h2 id="camp-modal-title" class="text-xl sm:text-2xl font-black mb-6 uppercase text-orange-400">Yeni Kampanya Ekle</h2>
+            <form id="campaign-form" class="space-y-4">
+                <input type="hidden" id="camp-id">
+                
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Kampanya Başlığı</label>
+                    <input type="text" id="camp-title" required placeholder="Örn: Orta Boy Pizza + Kola" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white">
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Açıklama (Opsiyonel)</label>
+                    <input type="text" id="camp-desc" placeholder="Örn: 330ml kola için geçerlidir." class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm">
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase text-yellow-500">Rozet Yazısı (Opsiyonel)</label>
+                    <input type="text" id="camp-badge-text" placeholder="Örn: 🔥 SÜPER FIRSAT" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm">
+                    <p class="text-[10px] text-gray-500 mt-1">Kombine menü değilse boş bırakmanız önerilir.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-orange-400 font-bold mb-1 block uppercase">Kampanya Tipi</label>
+                        <select id="camp-type" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm cursor-pointer">
+                            <option value="discount">İndirim (Ürün/Kategori)</option>
+                            <option value="bundle">Kombine Menü (Sabit Fiyat)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="discount-type-container">
+                        <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">İndirim Türü</label>
+                        <select id="camp-discount-type" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm cursor-pointer">
+                            <option value="percentage">Yüzde (%)</option>
+                            <option value="flat">Net İndirim (₺)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label id="camp-value-label" class="text-xs text-green-400 font-bold mb-1 block uppercase">İndirim Değeri</label>
+                    <input type="number" step="0.01" id="camp-value" required class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white font-black text-lg">
+                </div>
+
+                <div class="bg-black/30 p-4 rounded-xl border border-white/10 mt-4">
+                    <label class="text-xs text-gray-400 font-bold mb-3 block uppercase">Hedef Kategoriler ve Ürünler</label>
+                    <p class="text-[10px] text-gray-500 mb-3">Kategoriyi tamamen seçebilir veya yanındaki "▼" okuna basıp sadece belirli ürünleri işaretleyebilirsiniz.</p>
+                    <p class="text-[10px] text-gray-500 mb-3">UYARI! Eğer aynı ürün üzerinde iki kampanya yapacaksanız önce verilen etkili olur.</p>
+                    <div id="camp-targets-container" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar border-t border-white/5 pt-3"></div>
+                </div>
+
+                <div class="bg-white/5 p-3 rounded-lg border border-white/10">
+                    <div class="flex items-center gap-3 mb-2">
+                        <input type="checkbox" id="camp-is-time-bound" class="w-5 h-5 accent-orange-500">
+                        <label class="text-sm text-white font-bold cursor-pointer select-none" for="camp-is-time-bound">Süreli Kampanya (Tarih Belirle)</label>
+                    </div>
+
+                    <div id="camp-dates-container" class="grid grid-cols-2 gap-4 hidden mt-3 pt-3 border-t border-white/10">
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-bold mb-1 block uppercase">Başlangıç</label>
+                            <input type="datetime-local" id="camp-start" class="w-full bg-black/50 border border-white/10 p-2 rounded-lg text-white text-xs">
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-bold mb-1 block uppercase">Bitiş</label>
+                            <input type="datetime-local" id="camp-end" class="w-full bg-black/50 border border-white/10 p-2 rounded-lg text-white text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="camp-active" checked class="w-5 h-5 accent-green-500">
+                    <label class="text-sm text-white font-bold cursor-pointer select-none" for="camp-active">Kampanya Aktif Edilsin mi?</label>
+                </div>
+
+                <div class="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                    <button type="button" onclick="closeModal()" class="w-1/3 bg-gray-700 hover:bg-gray-600 p-3 rounded-xl font-bold text-white transition">İPTAL</button>
+                    <button type="submit" id="camp-save-btn" class="w-2/3 bg-orange-600 hover:bg-orange-500 p-3 rounded-xl font-bold text-white transition">KAYDET</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="product-modal" class="glass w-full max-w-lg p-6 hidden relative max-h-[90vh] overflow-y-auto rounded-2xl border-t-4 border-[#a30000]">
+            <h2 id="prod-modal-title" class="text-xl sm:text-2xl font-black mb-6 uppercase">Yeni Ürün Ekle</h2>
+            <form id="product-form" class="space-y-4">
+                <input type="hidden" id="prod-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Ürün Adı</label>
+                        <input type="text" id="prod-name" required class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white">
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Ürün Görseli</label>
+                        <div class="mt-1">
+                            <input type="file" id="prod-image" accept="image/*" class="hidden" onchange="document.getElementById('prod-image-label').innerText = this.files[0] ? this.files[0].name : '🖼️ Ürün Görseli Seç'">
+                            <label id="prod-image-label" for="prod-image" class="w-full bg-gray-800 hover:bg-gray-700 border border-white/10 text-gray-300 text-xs px-4 py-3 rounded-lg font-bold transition cursor-pointer flex items-center justify-center shadow-inner truncate">
+                                🖼️ Ürün Görseli Seç
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-black/30 p-4 rounded-xl border border-white/10">
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="text-xs text-orange-500 font-black block uppercase">Fiyat(lar)</label>
+                        <button type="button" onclick="addPricingRow()" class="bg-green-600 hover:bg-green-500 text-white text-[10px] px-2 py-1 rounded font-bold">+ Boyut Ekle</button>
+                    </div>
+                    
+                    <div id="pricing-container" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">İçindekiler</label>
+                    <textarea id="prod-ingredients" rows="2" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 font-bold mb-1 block uppercase">Notlar (Opsiyonel)</label>
+                    <input type="text" id="prod-notes" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm">
+                </div>
+                
+                <div class="flex items-center gap-3 bg-white/5 p-3 rounded-lg border border-white/10">
+                    <input type="checkbox" id="prod-active" checked class="w-5 h-5 accent-green-500">
+                    <label class="text-sm text-white font-bold cursor-pointer select-none" for="prod-active">Bu ürün menüde aktif (görünür) olsun mu?</label>
+                </div>
+
+                <div class="flex gap-3 mt-6 pt-4 border-t border-white/10">
+                    <button type="button" onclick="closeModal()" class="w-1/3 bg-gray-700 hover:bg-gray-600 p-3 rounded-xl font-bold text-white transition">İPTAL</button>
+                    <button type="submit" id="prod-save-btn" class="w-2/3 bg-[#a30000] hover:bg-red-700 p-3 rounded-xl font-bold text-white transition">KAYDET</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script type="module" src="p.js"></script>
+</body>
+</html>
