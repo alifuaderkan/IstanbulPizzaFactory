@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./*.{html,js}"], // Klasöründeki tüm html ve js dosyalarını tara
+  content: ["./*.{html,js}"],
   theme: {
     extend: {},
   },

@@ -1,2 +1,4 @@
 # IstanbulPizzaFactory
-www.istanbulpizzafactory.com sitesinin kaynak kodları
+www.istanbulpizzafactory.com sitesinin kaynak kodları. İnsanlığa faydalı olması için public yapılmıştır.
+
+made with 🖤 by fuadlabs.com

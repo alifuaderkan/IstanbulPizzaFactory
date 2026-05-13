@@ -6,14 +6,12 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 let newFactorId = null;
 
-// Sık Kullanılan DOM Elementleri (Önbellek)
 const modalOverlay = document.getElementById('modal-overlay');
 const categoryModal = document.getElementById('category-modal');
 const productModal = document.getElementById('product-modal');
 const smartPricingModal = document.getElementById('smart-pricing-modal');
 const campaignModal = document.getElementById('campaign-modal');
 
-// Ortak Yükleme Yardımcısı (Optimizasyon)
 const uploadToSupabase = async (fileName, fileData) => {
     const { data, error } = await supabase.storage.from('images').upload(fileName, fileData, { upsert: true });
     if (error) throw error;
@@ -43,7 +41,7 @@ const revealUI = () => {
     }, 300);
 };
 
-// --- DİNAMİK TELEGRAM STİL OTP LOGIC (MOBİL KUSURSUZ v3) ---
+// --- TELEGRAM STYLE OTP ---
 function setupOtpGroup(containerId, buttonId) {
     const container = document.getElementById(containerId);
     if (!container) return;
@@ -167,7 +165,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// --- SEKME GEÇİŞ OPTİMİZASYONU ---
 const tabContents = ['menu-card', 'marketing-card', 'gallery-card', 'settings-card', 'account-card'];
 const sidebarItems = document.querySelectorAll('.sidebar-item');
 
@@ -190,7 +187,6 @@ sidebarItems.forEach(item => {
 
 document.getElementById('openSettingsBtn').addEventListener('click', () => switchTab('account-card'));
 
-// Kopyalama Animasyonu
 document.getElementById('copy-box').addEventListener('click', async () => {
     const code = document.getElementById('manual-key').innerText;
     if (code && code !== 'YÜKLENİYOR...') {
@@ -203,7 +199,6 @@ document.getElementById('copy-box').addEventListener('click', async () => {
     }
 });
 
-// --- KATEGORİ VE ÜRÜNLER (DRAG & DROP) MOTORU ---
 let categoriesSortable = null;
 let productsSortable = null;
 
@@ -306,7 +301,6 @@ document.getElementById('backToCategoriesBtn').addEventListener('click', () => {
     fetchCategories(); 
 });
 
-// Resim İşleme 
 async function processAndCropImage(file, fileName) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -364,7 +358,6 @@ async function processGalleryImage(file, fileName) {
     });
 }
 
-// Ayarları Çekme
 async function fetchSettings() {
     const { data } = await supabase.from('site_settings').select('*').single();
     if (data) {
@@ -381,7 +374,6 @@ async function fetchSettings() {
     }
 }
 
-// İletişim Kayıt
 document.getElementById('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('saveSettingsBtn');
@@ -402,7 +394,6 @@ document.getElementById('settings-form').addEventListener('submit', async (e) =>
     btn.disabled = false; btn.innerText = "AYARLARI KAYDET";
 });
 
-// Vitrin Kayıt
 const marketingTextsForm = document.getElementById('marketing-texts-form');
 if (marketingTextsForm) {
     marketingTextsForm.addEventListener('submit', async (e) => {
@@ -424,7 +415,6 @@ if (marketingTextsForm) {
     });
 }
 
-// --- DUYURU (ONBOARDING) ---
 let currentAnnouncements = []; 
 
 async function fetchAnnouncements() {
@@ -509,7 +499,6 @@ fetchSettings();
 fetchGallery();
 fetchAnnouncements();
 
-// --- GALERİ MOTORU ---
 const galleryGrid = document.getElementById('gallery-grid');
 const galleryUpload = document.getElementById('gallery-upload');
 let gallerySortable = null;
@@ -589,12 +578,8 @@ document.getElementById('saveGalleryOrderBtn').addEventListener('click', async (
     }
 });
 
-// ==========================================
-// KATEGORİ VE ÜRÜN CRUD & JSONB MOTORU
-// ==========================================
 window.currentSelectedCategoryId = null; 
 
-// --- MODALLARI KAPATMA VE ARAYÜZ SIFIRLAMA ---
 window.closeModal = () => {
     [modalOverlay, categoryModal, productModal, smartPricingModal, campaignModal].forEach(el => {
         if (el) el.classList.add('hidden');
@@ -607,15 +592,12 @@ window.closeModal = () => {
     
     document.getElementById('pricing-container').innerHTML = '';
     
-    // Yeni nesil resim butonlarının etiketlerini sıfırla
     const catLabel = document.getElementById('cat-image-label');
     if(catLabel) catLabel.innerText = '🖼️ Kategori Görseli Seç (Opsiyonel)';
     
     const prodLabel = document.getElementById('prod-image-label');
     if(prodLabel) prodLabel.innerText = '🖼️ Ürün Görseli Seç';
 };
-
-// ... JSONB fiyatlandırma yardımcı fonksiyonları (addPricingRow vs.) aynı kalıyor ...
 
 window.addPricingRow = (size = '', price = '') => {
     const container = document.getElementById('pricing-container');
@@ -664,7 +646,6 @@ window.openCategoryModal = async (mode, id = null) => {
     categoryModal.classList.remove('hidden');
 };
 
-// --- KATEGORİ KAYDETME VE RESİM DEĞİŞTİRME TEMİZLİĞİ ---
 document.getElementById('category-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('cat-save-btn');
@@ -679,7 +660,6 @@ document.getElementById('category-form').addEventListener('submit', async (e) =>
         const fileInput = document.getElementById('cat-image');
         
         if (fileInput.files.length > 0) {
-            // Eğer yeni bir resim yüklendiyse, Storage'ı temizlemek için önce eski veriyi çekiyoruz
             if (id) {
                 const { data: oldData } = await supabase.from('categories').select('image_url').eq('id', id).single();
                 if (oldData && oldData.image_url) {
@@ -690,7 +670,6 @@ document.getElementById('category-form').addEventListener('submit', async (e) =>
             payload.image_url = await uploadCroppedImage(fileInput.files[0]);
         }
 
-        // Veritabanına Yazma İşlemi (Hata kontrolü eklendi)
         if (id) {
             const { error } = await supabase.from('categories').update(payload).eq('id', id);
             if (error) throw error;
@@ -734,7 +713,6 @@ window.openProductModal = async (mode, id = null) => {
     productModal.classList.remove('hidden');
 };
 
-// --- ÜRÜN KAYDETME VE RESİM DEĞİŞTİRME TEMİZLİĞİ ---
 document.getElementById('product-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!window.currentSelectedCategoryId) return alert("Hata: Kategori seçili değil!");
@@ -758,7 +736,6 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
         
         const fileInput = document.getElementById('prod-image');
         if (fileInput.files.length > 0) {
-            // Yeni resim varsa eskiyi Storage'dan uçur
             if (id) {
                 const { data: oldData } = await supabase.from('products').select('image_url').eq('id', id).single();
                 if (oldData && oldData.image_url) {
@@ -769,7 +746,6 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
             payload.image_url = await uploadCroppedImage(fileInput.files[0]);
         }
 
-        // Veritabanına Yazma İşlemi (Hata kontrolü eklendi)
         if (id) {
             const { error } = await supabase.from('products').update(payload).eq('id', id);
             if (error) throw error;
@@ -788,17 +764,14 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     finally { btn.disabled = false; btn.innerText = "KAYDET"; }
 });
 
-// --- HARD DELETE (SİLME) VE DEPOLAMA TEMİZLİĞİ FONKSİYONLARI ---
 window.deleteCategory = async (id, imageUrl) => {
     if(!confirm("DİKKAT: Bu kategoriyi ve içindeki tüm ürünleri kalıcı olarak silmek istediğinize emin misiniz?")) return;
     
-    // 1. Kategorinin kendi resmini sil
     if (imageUrl) {
         const fileName = imageUrl.split('/').pop();
         await supabase.storage.from('images').remove([fileName]);
     }
     
-    // 2. Kategoriye ait ürünleri bul ve onların da resimlerini sil
     const { data: prods } = await supabase.from('products').select('image_url').eq('category_id', id);
     if (prods && prods.length > 0) {
         const filesToRemove = prods.map(p => p.image_url ? p.image_url.split('/').pop() : null).filter(Boolean);
@@ -807,7 +780,6 @@ window.deleteCategory = async (id, imageUrl) => {
         }
     }
     
-    // 3. Tablodan kategoriyi sil (ON DELETE CASCADE varsa ürünleri otomatik siler, yoksa hata verebilir)
     await supabase.from('categories').delete().eq('id', id);
     
     fetchCategories();
@@ -818,13 +790,11 @@ window.deleteCategory = async (id, imageUrl) => {
 window.deleteProduct = async (id, imageUrl) => {
     if(!confirm("Bu ürünü kalıcı olarak silmek istediğinize emin misiniz?")) return;
     
-    // Resmi depolamadan sil
     if (imageUrl) {
         const fileName = imageUrl.split('/').pop();
         await supabase.storage.from('images').remove([fileName]);
     }
     
-    // Veritabanından ürünü sil
     await supabase.from('products').delete().eq('id', id);
     window.openCategoryProducts(window.currentSelectedCategoryId, document.getElementById('current-category-name').innerText);
 };
@@ -846,9 +816,6 @@ document.getElementById('saveProductOrderBtn').addEventListener('click', async (
     finally { btn.disabled = false; btn.innerText = originalText; }
 });
 
-// ==========================================
-// AKILLI FİYATLANDIRMA (SMART PRICING)
-// ==========================================
 document.getElementById('smartPricingBtn').addEventListener('click', () => {
     modalOverlay.classList.remove('hidden');
     smartPricingModal.classList.remove('hidden');
@@ -900,9 +867,6 @@ document.getElementById('smart-pricing-form').addEventListener('submit', async (
     finally { btn.disabled = false; btn.innerText = "FİYATLARI GÜNCELLE"; }
 });
 
-// ==========================================
-// KAMPANYALAR (CAMPAIGNS) MOTORU
-// ==========================================
 const campTypeSelect = document.getElementById('camp-type');
 const campDiscountTypeContainer = document.getElementById('discount-type-container');
 const campValueLabel = document.getElementById('camp-value-label');
@@ -1237,9 +1201,6 @@ document.getElementById('set-favicon').addEventListener('change', async (e) => {
     finally { label.innerHTML = originalText; e.target.value = ''; }
 });
 
-// ==========================================
-// MÜKEMMEL SEO & LLM & SCHEMA MOTORU
-// ==========================================
 let keywordsArray = [];
 let sitePhoneForSchema = "";
 

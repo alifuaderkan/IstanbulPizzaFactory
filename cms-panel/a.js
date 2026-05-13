@@ -1,36 +1,28 @@
-// Vite üzerinden Supabase'i modern yöntemle çağırıyoruz
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 
 const supabaseUrl = 'SUPABASE_URL';
 const supabaseKey = 'SUPABASE_KEY';
 
-// Artık supabase.createClient değil, direkt createClient kullanıyoruz
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// --- 24 SAATLİK OTOMATİK CACHE SIFIRLAMA ---
 const checkAndClearCache = () => {
     const now = new Date().getTime();
     const lastCacheTime = localStorage.getItem('ipf_last_cache_clear');
     const twentyFourHours = 24 * 60 * 60 * 1000;
 
-    // Eğer daha önce hiç zaman tutulmamışsa veya 24 saat geçmişse
     if (!lastCacheTime || (now - parseInt(lastCacheTime)) > twentyFourHours) {
         localStorage.clear();
         sessionStorage.clear();
         
-        // Yeni zamanı kaydet (bunu silme ki sonsuz döngüye girmesin)
         localStorage.setItem('ipf_last_cache_clear', now.toString());
     }
 };
 
-// Sayfa yüklenir yüklenmez çalıştır
 checkAndClearCache();
 
 let currentFactorId = null;
 
-// Daha güvenli Cache buster
 const redirectWithBust = (path) => {
-    // Başındaki slash (/) işaretini kaldırarak her dizinde çalışmasını sağlıyoruz
     const cleanPath = path.startsWith('/') ? path.substring(1) : path;
     const url = cleanPath + "?v=" + new Date().getTime();
     window.location.replace(url);
@@ -43,23 +35,21 @@ const showMessage = (text) => {
 
 const hideMessage = () => document.getElementById('message').classList.add('hidden');
 
-// Yükleme ekranını kaldırıp formu göster
 const revealUI = () => {
     document.getElementById('loading-screen').classList.add('hidden');
     const mainCard = document.getElementById('main-card');
     mainCard.classList.remove('hidden');
-    // Kısa bir gecikme ile opacity'yi 1 yaparak fade-in efekti veriyoruz
     setTimeout(() => mainCard.classList.remove('opacity-0'), 50);
 };
 
-// --- TELEGRAM STİL OTP LOGIC (KAPSÜLLENMİŞ KUSURSUZ & DİNAMİK VERSİYON) ---
+// --- TELEGRAM STYLE OTP ---
 function setupOtpGroup(containerId, buttonId) {
     const container = document.getElementById(containerId);
     if (!container) return;
     
     const inputs = container.querySelectorAll('.otp-input');
     const targetBtn = document.getElementById(buttonId);
-    const otpLength = inputs.length; // Kutu sayısına göre dinamik uzunluk
+    const otpLength = inputs.length; 
 
     inputs.forEach((input, index) => {
         input.addEventListener('focus', (e) => e.target.select());
@@ -80,7 +70,6 @@ function setupOtpGroup(containerId, buttonId) {
         });
 
         input.addEventListener('input', (e) => {
-            // MOBİL İÇİN KESİN SİLME ÇÖZÜMÜ (Gboard & iOS)
             if (e.inputType === 'deleteContentBackward' && input.value === '') {
                 if (index > 0) {
                     inputs[index - 1].focus();
@@ -90,7 +79,7 @@ function setupOtpGroup(containerId, buttonId) {
             }
 
             let val = e.target.value.replace(/[^0-9]/g, '');
-            if (val.length > 1) { // SMS Autofill yakalayıcı
+            if (val.length > 1) {
                 const chars = val.split('').slice(0, otpLength);
                 inputs.forEach((inp, i) => inp.value = chars[i] || '');
                 if (chars.length === otpLength) {
@@ -109,7 +98,6 @@ function setupOtpGroup(containerId, buttonId) {
             }
         });
 
-        // MASAÜSTÜ İÇİN SİLME (Backspace)
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Backspace' || e.keyCode === 8) {
                 if (input.value === '' && index > 0) {
@@ -122,10 +110,8 @@ function setupOtpGroup(containerId, buttonId) {
     });
 }
 
-// a.js'de sadece bir tane OTP alanımız var, onu başlatıyoruz:
 setupOtpGroup('otp-container', 'mfaBtn');
 
-// Değeri okumak için container içindeki inputları buluyoruz
 const getOtpValue = () => Array.from(document.querySelectorAll('#otp-container .otp-input')).map(input => input.value).join('');
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -151,7 +137,6 @@ window.addEventListener('DOMContentLoaded', async () => {
                     revealUI();
                     return;
                 } else {
-                    // MFA kurulumu için dashboard'a yönlendir
                     return redirectWithBust('/panel-dashboard.html');
                 }
             }
@@ -159,7 +144,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     } catch (err) {
         console.error("Session Check Error:", err);
     }
-    revealUI(); // Oturum yoksa veya hata varsa login formunu göster
+    revealUI();
 });
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -214,21 +199,15 @@ document.getElementById('mfa-form').addEventListener('submit', async (e) => {
     } catch (err) {
         showMessage(err.message || "Doğrulama başarısız!");
         btn.disabled = false; btn.innerText = "DOĞRULA";
-        // Buradaki temizleme ve focus kısmını da 6'lı sisteme göre güncelle:
         const otpInputs = document.querySelectorAll('#otp-container .otp-input');
         otpInputs.forEach(i => i.value = '');
         otpInputs[0].focus();
     }
 });
 
-// ==========================================
-// 🛡️ ULTRA GÜVENLİ ŞİFRE SIFIRLAMA MOTORU
-// ==========================================
-
 let resetEmail = "";
 let resetFactorId = null;
 
-// OTP Kutu Gruplarını Başlat
 setupOtpGroup('forgot-email-otp-container', 'forgotBtn2');
 setupOtpGroup('forgot-totp-container', 'forgotBtn3');
 
@@ -236,7 +215,6 @@ const getSpecificOtpValue = (containerId) => {
     return Array.from(document.querySelectorAll(`#${containerId} .otp-input`)).map(input => input.value).join('');
 };
 
-// Arayüz geçişleri (Girişe Dönüş ve İptal)
 document.getElementById('showForgotBtn').addEventListener('click', (e) => {
     e.preventDefault();
     document.getElementById('login-form').classList.add('hidden');
@@ -245,12 +223,10 @@ document.getElementById('showForgotBtn').addEventListener('click', (e) => {
 });
 
 document.getElementById('backToLoginBtn').addEventListener('click', async () => {
-    // Güvenlik: Eğer yarım kalmış bir oturum açıldıysa temizle
     await supabase.auth.signOut();
     redirectWithBust("admin.html");
 });
 
-// ADIM 1: E-postaya OTP Gönder
 document.getElementById('forgot-step-1').addEventListener('submit', async (e) => {
     e.preventDefault();
     resetEmail = document.getElementById('forgot-email').value.trim();
@@ -272,12 +248,10 @@ document.getElementById('forgot-step-1').addEventListener('submit', async (e) =>
     }
 });
 
-// ADIM 2: E-posta OTP Doğrula (AAL1)
 document.getElementById('forgot-step-2').addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = getSpecificOtpValue('forgot-email-otp-container');
     
-    // BURADAKİ DEĞER 8 OLARAK GÜNCELLENDİ
     if (code.length !== 8) return; 
 
     const btn = document.getElementById('forgotBtn2');
@@ -287,7 +261,6 @@ document.getElementById('forgot-step-2').addEventListener('submit', async (e) =>
         const { data, error } = await supabase.auth.verifyOtp({ email: resetEmail, token: code, type: 'email' });
         if (error) throw new Error("E-posta kodu hatalı veya süresi dolmuş.");
 
-        // MFA faktörlerini çek
         const { data: factors, error: factorsErr } = await supabase.auth.mfa.listFactors();
         if (factorsErr) throw factorsErr;
 
@@ -308,7 +281,6 @@ document.getElementById('forgot-step-2').addEventListener('submit', async (e) =>
     }
 });
 
-// ADIM 3: MFA TOTP Doğrula (AAL2)
 document.getElementById('forgot-step-3').addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = getSpecificOtpValue('forgot-totp-container');
@@ -324,7 +296,6 @@ document.getElementById('forgot-step-3').addEventListener('submit', async (e) =>
         const { error } = await supabase.auth.mfa.verify({ factorId: resetFactorId, challengeId: challenge.id, code });
         if (error) throw new Error("Authenticator kodu hatalı.");
 
-        // AAL2 yetkisi alındı, şifre değiştirme ekranını aç
         document.getElementById('forgot-step-3').classList.add('hidden');
         document.getElementById('forgot-step-4').classList.remove('hidden');
 
@@ -336,7 +307,6 @@ document.getElementById('forgot-step-3').addEventListener('submit', async (e) =>
     }
 });
 
-// ADIM 4: Yeni Şifreyi Kaydet
 document.getElementById('forgot-step-4').addEventListener('submit', async (e) => {
     e.preventDefault();
     const newPass = document.getElementById('forgot-new-pass').value;
@@ -349,11 +319,9 @@ document.getElementById('forgot-step-4').addEventListener('submit', async (e) =>
     btn.disabled = true; btn.innerText = "GÜNCELLENİYOR..."; hideMessage();
 
     try {
-        // Kullanıcı şu an AAL2 olarak sistemde olduğu için bu komut zehir gibi çalışır!
         const { error } = await supabase.auth.updateUser({ password: newPass });
         if (error) throw error;
 
-        // Oturumu kapatmıyoruz! Kullanıcı zaten doğrulandı, direkt panele alıyoruz.
         alert("Şifreniz başarıyla güncellendi! Panele yönlendiriliyorsunuz.");
         redirectWithBust("panel-dashboard.html");
 
